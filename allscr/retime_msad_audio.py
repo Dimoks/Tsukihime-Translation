@@ -45,7 +45,7 @@ def load_timing(filename):
             # Split the line on : to get name and time
             line_parts = stripped.split(":")
             if len(line_parts) != 2:
-                sys.stderr.write(f"Ignoring invalid input line '{stripped}'\n")
+                sys.stderr.write("Ignoring invalid input line '%s'\n" % stripped)
                 continue
 
             # Emplace data into our map
@@ -59,14 +59,15 @@ def process_script_file(audio_timing, scene_name_map,
     print(script_filename)
 
     # Work out what mrg entry this is / what the scene names is
-    match = re.search(r".*/allscr.mrg_(\d+).txt", script_filename)
+    sep = re.escape(os.path.sep)
+    match = re.search(r".*" + sep + r"allscr.mrg_(\d+).txt", script_filename)
     scene_idx = int(match.group(1))
     scene_name = scene_name_map[scene_idx]
     print(scene_name)
 
     # Load in the raw script
     file_data_raw = None
-    with open(script_filename, "r") as f:
+    with open(script_filename, "r", encoding='utf-8') as f:
         file_data_raw = f.read()
 
     # Split into commands on semicolon and discard any empty lines
@@ -115,7 +116,7 @@ def process_script_file(audio_timing, scene_name_map,
     )
 
     # Serialize it back out over the input file
-    with open(output_filename, 'w') as f:
+    with open(output_filename, 'w', encoding='utf-8', newline='\n') as f:
         for cmd in script_commands:
             f.write(str(cmd) + "\n")
 
@@ -209,7 +210,7 @@ def patch_ke_x_block(timing_db, script_commands):
 
         # Are we now over/under the target length for this block
         len_delta = len(block) - block_len
-        # print(f"Len delta: {len_delta}")
+        # print("Len delta: %d" % len_delta)
         # print([str(c) for c in block])
 
         # If the block is too _long_
@@ -499,8 +500,8 @@ def main():
     # Check arguments
     if len(sys.argv) != 5:
         sys.stderr.write(
-            f"Usage: {sys.argv[0]} audio_timing nam_file "
-            f"script_dir output_dir\n")
+            "Usage: %s audio_timing nam_file "
+            "script_dir output_dir\n" % sys.argv[0])
         return -1
 
     # Name args

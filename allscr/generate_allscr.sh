@@ -21,7 +21,7 @@ for F in $(ls patched/); do
   # Remove newlines
   cat "patched/$F" | tr -d '\n' > "build/$F"
   # Compress
-  mzx_compress "build/$F" build/"`echo $F | sed 's/txt/bin/'`" &
+  mzx_compress -i "build/$F" build/"`echo $F | sed 's/txt/bin/'`" &
 done
 wait
 echo "Finished compressing script files       "
